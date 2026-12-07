@@ -133,6 +133,7 @@
     let airDone = 0;
     let waterDone = 0;
     let soilDone = 0;
+    let pct = { air: 0, water: 0, soil: 0 };
     let fillTimer = null;
 
     function toggleStealth() {
@@ -173,8 +174,22 @@
       let title = "";
 
       clearInterval(fillTimer);
-      let percent = 0;
-      bar.style.width = "0%";
+
+      // If all 3 are already sealed, don't reset—tell pilot to return to base!
+      if (airDone + waterDone + soilDone === 3) {
+        status.innerText = "ALL 3/3 CHAMBERS LOCKED! Click Return to Base & Unload to reset.";
+        return;
+      }
+
+      // If THIS chamber is already 100%, keep it locked and skip to the next one!
+      if (pct[medium] >= 100) {
+        if (nextStep) {
+          nextStep();
+        } else {
+          status.innerText = "Chamber (" + medium.toUpperCase() + ") is SEALED! Pick another or Return to Base.";
+        }
+        return;
+      }
 
       if (medium === "air") {
         gps = "-34.0650, 151.0520 (Canopy)";
@@ -190,13 +205,12 @@
         status.innerText = "Autonomous Land: Belly Wheels Parked | Pressing Adhesive Pad...";
       }
 
-      // 45ms per 1% = 4.5 seconds per chamber
       fillTimer = setInterval(() => {
-        percent = percent + 1;
-        bar.style.width = percent + "%";
-        label.innerText = title + percent + "% — Collecting...";
+        pct[medium] = pct[medium] + 1;
+        bar.style.width = pct[medium] + "%";
+        label.innerText = title + pct[medium] + "% — Collecting...";
 
-        if (percent >= 100) {
+        if (pct[medium] >= 100) {
           clearInterval(fillTimer);
           playBeep();
 
@@ -225,7 +239,6 @@
             status.innerText = "Chamber Sealed! Moving to next target...";
           }
 
-          // If Auto Mission is running, automatically trigger the next chamber!
           if (nextStep) {
             setTimeout(nextStep, 600);
           }
@@ -240,6 +253,7 @@
       airDone = 0;
       waterDone = 0;
       soilDone = 0;
+      pct = { air: 0, water: 0, soil: 0 };
 
       document.getElementById("bar-air").style.width = "0%";
       document.getElementById("bar-water").style.width = "0%";

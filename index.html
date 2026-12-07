@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <title>Danyela control Panel</title>
+  <title>Danyela Control Centre</title>
   <style>
     body {
       background-color: #14532d;
@@ -36,8 +36,8 @@
       color: #14532d;
       border: 2px solid #ffffff;
       border-radius: 10px;
-      padding: 12px 18px;
-      margin-right: 10px;
+      padding: 10px 16px;
+      margin-right: 8px;
       margin-bottom: 10px;
       font-size: 15px;
       font-weight: bold;
@@ -47,6 +47,12 @@
     button:hover {
       background-color: #ffffff;
       color: #14532d;
+    }
+
+    #auto-btn {
+      background-color: #22c55e;
+      color: #052e16;
+      border: 2px solid #fde047;
     }
 
     #stealth-btn {
@@ -65,15 +71,15 @@
       margin-top: 20px;
     }
 
-    #bar-bg {
+    .bar-bg {
       background-color: #052e16;
-      height: 18px;
-      border-radius: 9px;
+      height: 16px;
+      border-radius: 8px;
       overflow: hidden;
-      margin: 10px 0;
+      margin: 6px 0 16px 0;
     }
 
-    #bar-fill {
+    .bar-fill {
       background-color: #fde047;
       height: 100%;
       width: 0%;
@@ -82,30 +88,43 @@
     #alert-btn {
       background-color: #f97316;
       color: #ffffff;
-      margin-top: 15px;
+      margin-top: 10px;
     }
   </style>
 </head>
 <body>
 
-  <h1>Danyela Control Panel</h1>
+  <h1>Danyela Drone Control Centre</h1>
   <p id="telemetry">GPS: -33.8688, 151.2093 (Base) | Battery: 100% | Chambers: 0 / 3</p>
   <p id="status">Autonomous Status: Ready at Launch Pad</p>
   <button id="stealth-btn" onclick="toggleStealth()">Transit Lights: ON (Red/Green)</button>
 
-  <h2>Send Drone to GPS Waypoint:</h2>
-  <button onclick="collectSample('air')">Waypoint 1: Collect Air</button>
-  <button onclick="collectSample('water')">Waypoint 2: Collect Water</button>
-  <button onclick="collectSample('soil')">Waypoint 3: Collect Soil</button>
+  <h2>Mission Controls (Auto or Manual):</h2>
+  <button id="auto-btn" onclick="startAutoMission()">Run Full Auto Mission (All 3)</button>
+  <br>
+  <button onclick="collectSample('air')">Manual: Collect Air</button>
+  <button onclick="collectSample('water')">Manual: Collect Water</button>
+  <button onclick="collectSample('soil')">Manual: Collect Soil</button>
 
   <div id="result-box">
-    <h3 id="chamber-name">Sample Bay: Empty</h3>
-    <p id="progress-text">Chamber Fill: 0%</p>
-    <div id="bar-bg">
-      <div id="bar-fill"></div>
+    <h3>3-Chamber Airtight Sample Bay</h3>
+
+    <p id="text-air">Chamber 1 (Air Filter): 0% — Empty</p>
+    <div class="bar-bg">
+      <div id="bar-air" class="bar-fill"></div>
     </div>
-    <p id="seal-text">Tap a GPS waypoint above to start autonomous collection.</p>
-    <button id="alert-btn" onclick="returnToBase()">Return to Base &amp; Recharge</button>
+
+    <p id="text-water">Chamber 2 (Water Filter): 0% — Empty</p>
+    <div class="bar-bg">
+      <div id="bar-water" class="bar-fill"></div>
+    </div>
+
+    <p id="text-soil">Chamber 3 (Soil Pad): 0% — Empty</p>
+    <div class="bar-bg">
+      <div id="bar-soil" class="bar-fill"></div>
+    </div>
+
+    <button id="alert-btn" onclick="returnToBase()">Return to Base &amp; Unload (Reset to 0%)</button>
   </div>
 
   <script>
@@ -138,70 +157,80 @@
       setTimeout(() => beep.stop(), 180);
     }
 
-    function collectSample(medium) {
+    function startAutoMission() {
+      collectSample("air", () => {
+        collectSample("water", () => {
+          collectSample("soil");
+        });
+      });
+    }
+
+    function collectSample(medium, nextStep) {
       let status = document.getElementById("status");
-      let chamber = document.getElementById("chamber-name");
-      let progress = document.getElementById("progress-text");
-      let seal = document.getElementById("seal-text");
-      let box = document.getElementById("result-box");
-      let bar = document.getElementById("bar-fill");
+      let bar = document.getElementById("bar-" + medium);
+      let label = document.getElementById("text-" + medium);
       let gps = "";
+      let title = "";
 
       clearInterval(fillTimer);
       let percent = 0;
       bar.style.width = "0%";
-      seal.innerText = "Actuator running... Seal OPEN while collecting.";
 
       if (medium === "air") {
         gps = "-34.0650, 151.0520 (Canopy)";
+        title = "Chamber 1 (Air Filter): ";
         status.innerText = "Autonomous Flight: Top LiDAR Active | Mini-Fan Drawing Air...";
-        chamber.innerText = "Chamber 1 (Air): Collecting...";
-        box.style.borderLeftColor = "#ffffff";
       } else if (medium === "water") {
         gps = "-34.0712, 151.0588 (Creek)";
+        title = "Chamber 2 (Water Filter): ";
         status.innerText = "Autonomous Dive: Water-Jet Active | Mini-Pump Filtering...";
-        chamber.innerText = "Chamber 2 (Water): Collecting...";
-        box.style.borderLeftColor = "#38bdf8";
       } else if (medium === "soil") {
         gps = "-34.0685, 151.0541 (Forest Floor)";
+        title = "Chamber 3 (Soil Pad): ";
         status.innerText = "Autonomous Land: Belly Wheels Parked | Pressing Adhesive Pad...";
-        chamber.innerText = "Chamber 3 (Soil): Collecting...";
-        box.style.borderLeftColor = "#f97316";
       }
 
-      // Adds 1% every 60 milliseconds = 6 full seconds to reach 100%!
+      // 45ms per 1% = 4.5 seconds per chamber
       fillTimer = setInterval(() => {
         percent = percent + 1;
         bar.style.width = percent + "%";
-        progress.innerText = "Chamber Fill: " + percent + "%";
+        label.innerText = title + percent + "% — Collecting...";
 
         if (percent >= 100) {
           clearInterval(fillTimer);
           playBeep();
 
-          if (battery > 20) {
+          if (medium === "air" && airDone === 0) {
+            airDone = 1;
+            battery = battery - 12;
+          }
+          if (medium === "water" && waterDone === 0) {
+            waterDone = 1;
+            battery = battery - 12;
+          }
+          if (medium === "soil" && soilDone === 0) {
+            soilDone = 1;
             battery = battery - 12;
           }
 
-          if (medium === "air") airDone = 1;
-          if (medium === "water") waterDone = 1;
-          if (medium === "soil") soilDone = 1;
-
-          chamber.innerText = "Chamber (" + medium.toUpperCase() + "): Sample Captured!";
-          progress.innerText = "Chamber Fill: 100% (Complete)";
-          seal.innerText = "Motorized latch engaged -> Gasket SEALED AIRTIGHT!";
+          label.innerText = title + "100% — SEALED AIRTIGHT!";
 
           let total = airDone + waterDone + soilDone;
           document.getElementById("telemetry").innerText =
             "GPS: " + gps + " | Battery: " + battery + "% | Chambers: " + total + " / 3";
 
           if (total === 3) {
-            status.innerText = "ALL 3/3 CHAMBERS SEALED -> Auto-Returning to Base!";
+            status.innerText = "ALL 3/3 CHAMBERS SEALED -> Ready to Return to Base!";
           } else {
-            status.innerText = "Sample Sealed! Ready for next GPS Waypoint.";
+            status.innerText = "Chamber Sealed! Moving to next target...";
+          }
+
+          // If Auto Mission is running, automatically trigger the next chamber!
+          if (nextStep) {
+            setTimeout(nextStep, 600);
           }
         }
-      }, 60);
+      }, 45);
     }
 
     function returnToBase() {
@@ -211,14 +240,19 @@
       airDone = 0;
       waterDone = 0;
       soilDone = 0;
-      document.getElementById("bar-fill").style.width = "0%";
-      document.getElementById("progress-text").innerText = "Chamber Fill: 0%";
-      document.getElementById("chamber-name").innerText = "Sample Bay: Fresh Cassette Loaded";
-      document.getElementById("seal-text").innerText = "Tap a GPS waypoint above to start autonomous collection.";
+
+      document.getElementById("bar-air").style.width = "0%";
+      document.getElementById("bar-water").style.width = "0%";
+      document.getElementById("bar-soil").style.width = "0%";
+
+      document.getElementById("text-air").innerText = "Chamber 1 (Air Filter): 0% — Empty";
+      document.getElementById("text-water").innerText = "Chamber 2 (Water Filter): 0% — Empty";
+      document.getElementById("text-soil").innerText = "Chamber 3 (Soil Pad): 0% — Empty";
+
       document.getElementById("telemetry").innerText =
         "GPS: -33.8688, 151.2093 (Base) | Battery: 100% | Chambers: 0 / 3";
       document.getElementById("status").innerText =
-        "DOCKED AT BASE: Samples handed to scientists & battery recharged!";
+        "DOCKED AT BASE: All 3 samples unloaded to lab & battery recharged!";
     }
   </script>
 

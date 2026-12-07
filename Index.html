@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Danyela control Panel</title>
+  <style>
+    body {
+      background-color: #14532d;
+      color: #ffffff;
+      font-family: Arial, sans-serif;
+      max-width: 700px;
+      margin: 40px auto;
+      padding: 20px;
+    }
+
+    h1 {
+      color: #fde047;
+    }
+
+    #telemetry {
+      background-color: #fef9c3;
+      color: #14532d;
+      border: 2px solid #eab308;
+      border-radius: 10px;
+      padding: 12px;
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    #status {
+      color: #fde047;
+      font-weight: bold;
+    }
+
+    button {
+      background-color: #fde047;
+      color: #14532d;
+      border: 2px solid #ffffff;
+      border-radius: 10px;
+      padding: 12px 18px;
+      margin-right: 10px;
+      margin-bottom: 10px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #ffffff;
+      color: #14532d;
+    }
+
+    #stealth-btn {
+      background-color: #166534;
+      color: #fde047;
+      border-color: #fde047;
+      margin-bottom: 15px;
+    }
+
+    #result-box {
+      background-color: #166534;
+      border: 2px solid #fde047;
+      border-left: 8px solid #fde047;
+      border-radius: 12px;
+      padding: 20px;
+      margin-top: 20px;
+    }
+
+    #bar-bg {
+      background-color: #052e16;
+      height: 18px;
+      border-radius: 9px;
+      overflow: hidden;
+      margin: 10px 0;
+    }
+
+    #bar-fill {
+      background-color: #fde047;
+      height: 100%;
+      width: 0%;
+    }
+
+    #alert-btn {
+      background-color: #f97316;
+      color: #ffffff;
+      margin-top: 15px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Danyela Control Panel</h1>
+  <p id="telemetry">GPS: -33.8688, 151.2093 (Base) | Battery: 100% | Chambers: 0 / 3</p>
+  <p id="status">Autonomous Status: Ready at Launch Pad</p>
+  <button id="stealth-btn" onclick="toggleStealth()">Transit Lights: ON (Red/Green)</button>
+
+  <h2>Send Drone to GPS Waypoint:</h2>
+  <button onclick="collectSample('air')">Waypoint 1: Collect Air</button>
+  <button onclick="collectSample('water')">Waypoint 2: Collect Water</button>
+  <button onclick="collectSample('soil')">Waypoint 3: Collect Soil</button>
+
+  <div id="result-box">
+    <h3 id="chamber-name">Sample Bay: Empty</h3>
+    <p id="progress-text">Chamber Fill: 0%</p>
+    <div id="bar-bg">
+      <div id="bar-fill"></div>
+    </div>
+    <p id="seal-text">Tap a GPS waypoint above to start autonomous collection.</p>
+    <button id="alert-btn" onclick="returnToBase()">Return to Base &amp; Recharge</button>
+  </div>
+
+  <script>
+    let stealthMode = false;
+    let battery = 100;
+    let airDone = 0;
+    let waterDone = 0;
+    let soilDone = 0;
+    let fillTimer = null;
+
+    function toggleStealth() {
+      stealthMode = !stealthMode;
+      let btn = document.getElementById("stealth-btn");
+
+      if (stealthMode === true) {
+        btn.innerText = "Wildlife Stealth Mode: ON (940nm IR Only)";
+        btn.style.backgroundColor = "#581c87";
+      } else {
+        btn.innerText = "Transit Lights: ON (Red/Green)";
+        btn.style.backgroundColor = "#166534";
+      }
+    }
+
+    function playBeep() {
+      let audio = new AudioContext();
+      let beep = audio.createOscillator();
+      beep.frequency.value = 750;
+      beep.connect(audio.destination);
+      beep.start();
+      setTimeout(() => beep.stop(), 180);
+    }
+
+    function collectSample(medium) {
+      let status = document.getElementById("status");
+      let chamber = document.getElementById("chamber-name");
+      let progress = document.getElementById("progress-text");
+      let seal = document.getElementById("seal-text");
+      let box = document.getElementById("result-box");
+      let bar = document.getElementById("bar-fill");
+      let gps = "";
+
+      clearInterval(fillTimer);
+      let percent = 0;
+      bar.style.width = "0%";
+      seal.innerText = "Actuator running... Seal OPEN while collecting.";
+
+      if (medium === "air") {
+        gps = "-34.0650, 151.0520 (Canopy)";
+        status.innerText = "Autonomous Flight: Top LiDAR Active | Mini-Fan Drawing Air...";
+        chamber.innerText = "Chamber 1 (Air): Collecting...";
+        box.style.borderLeftColor = "#ffffff";
+      } else if (medium === "water") {
+        gps = "-34.0712, 151.0588 (Creek)";
+        status.innerText = "Autonomous Dive: Water-Jet Active | Mini-Pump Filtering...";
+        chamber.innerText = "Chamber 2 (Water): Collecting...";
+        box.style.borderLeftColor = "#38bdf8";
+      } else if (medium === "soil") {
+        gps = "-34.0685, 151.0541 (Forest Floor)";
+        status.innerText = "Autonomous Land: Belly Wheels Parked | Pressing Adhesive Pad...";
+        chamber.innerText = "Chamber 3 (Soil): Collecting...";
+        box.style.borderLeftColor = "#f97316";
+      }
+
+      // Adds 1% every 60 milliseconds = 6 full seconds to reach 100%!
+      fillTimer = setInterval(() => {
+        percent = percent + 1;
+        bar.style.width = percent + "%";
+        progress.innerText = "Chamber Fill: " + percent + "%";
+
+        if (percent >= 100) {
+          clearInterval(fillTimer);
+          playBeep();
+
+          if (battery > 20) {
+            battery = battery - 12;
+          }
+
+          if (medium === "air") airDone = 1;
+          if (medium === "water") waterDone = 1;
+          if (medium === "soil") soilDone = 1;
+
+          chamber.innerText = "Chamber (" + medium.toUpperCase() + "): Sample Captured!";
+          progress.innerText = "Chamber Fill: 100% (Complete)";
+          seal.innerText = "Motorized latch engaged -> Gasket SEALED AIRTIGHT!";
+
+          let total = airDone + waterDone + soilDone;
+          document.getElementById("telemetry").innerText =
+            "GPS: " + gps + " | Battery: " + battery + "% | Chambers: " + total + " / 3";
+
+          if (total === 3) {
+            status.innerText = "ALL 3/3 CHAMBERS SEALED -> Auto-Returning to Base!";
+          } else {
+            status.innerText = "Sample Sealed! Ready for next GPS Waypoint.";
+          }
+        }
+      }, 60);
+    }
+
+    function returnToBase() {
+      clearInterval(fillTimer);
+      playBeep();
+      battery = 100;
+      airDone = 0;
+      waterDone = 0;
+      soilDone = 0;
+      document.getElementById("bar-fill").style.width = "0%";
+      document.getElementById("progress-text").innerText = "Chamber Fill: 0%";
+      document.getElementById("chamber-name").innerText = "Sample Bay: Fresh Cassette Loaded";
+      document.getElementById("seal-text").innerText = "Tap a GPS waypoint above to start autonomous collection.";
+      document.getElementById("telemetry").innerText =
+        "GPS: -33.8688, 151.2093 (Base) | Battery: 100% | Chambers: 0 / 3";
+      document.getElementById("status").innerText =
+        "DOCKED AT BASE: Samples handed to scientists & battery recharged!";
+    }
+  </script>
+
+</body>
+</html>

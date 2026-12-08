@@ -2,33 +2,107 @@
 <html>
 <head>
   <title>Danyela Control Centre</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="apple-mobile-web-app-capable" content="yes">
   <style>
     body {
       background-color: #14532d;
       color: #ffffff;
       font-family: Arial, sans-serif;
       max-width: 700px;
-      margin: 40px auto;
+      margin: 30px auto;
       padding: 20px;
     }
 
     h1 {
       color: #fde047;
+      margin-bottom: 10px;
     }
 
+    /* The Photo Frame (acts like a pinboard for the corners!) */
+    #drone-hud {
+      position: relative;
+      background-color: #052e16;
+      border: 3px solid #fde047;
+      border-radius: 14px;
+      overflow: hidden;
+      min-height: 280px;
+    }
+
+    #drone-photo {
+      width: 100%;
+      display: block;
+    }
+
+    /* Top-Left Corner: Stealth Mode */
+    #stealth-btn {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background-color: rgba(22, 101, 52, 0.9);
+      color: #fde047;
+      border: 2px solid #fde047;
+      padding: 8px 12px;
+      font-size: 13px;
+    }
+
+    /* Top-Right Corner: Battery & GPS */
     #telemetry {
-      background-color: #fef9c3;
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background-color: rgba(254, 249, 195, 0.95);
       color: #14532d;
       border: 2px solid #eab308;
       border-radius: 10px;
-      padding: 12px;
+      padding: 8px 12px;
       font-weight: bold;
-      font-size: 14px;
+      font-size: 13px;
+    }
+
+    /* Bottom-Left Corner of Photo: Mini Live Bay Tanks! */
+    #mini-bay {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      background-color: rgba(5, 46, 22, 0.9);
+      border: 2px solid #fde047;
+      border-radius: 10px;
+      padding: 8px 12px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .mini-col {
+      text-align: center;
+      font-size: 11px;
+      font-weight: bold;
+      color: #fde047;
+    }
+
+    .mini-tank {
+      width: 22px;
+      height: 40px;
+      background-color: #14532d;
+      border: 2px solid #ffffff;
+      border-radius: 5px;
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+      margin-bottom: 3px;
+    }
+
+    .mini-fill {
+      width: 100%;
+      height: 0%;
+      background-color: #fde047;
     }
 
     #status {
       color: #fde047;
       font-weight: bold;
+      margin-top: 14px;
     }
 
     button {
@@ -55,20 +129,13 @@
       border: 2px solid #fde047;
     }
 
-    #stealth-btn {
-      background-color: #166534;
-      color: #fde047;
-      border-color: #fde047;
-      margin-bottom: 15px;
-    }
-
     #result-box {
       background-color: #166534;
       border: 2px solid #fde047;
       border-left: 8px solid #fde047;
       border-radius: 12px;
       padding: 20px;
-      margin-top: 20px;
+      margin-top: 15px;
     }
 
     .bar-bg {
@@ -95,9 +162,32 @@
 <body>
 
   <h1>Danyela Drone Control Centre</h1>
-  <p id="telemetry">GPS: -33.8688, 151.2093 (Base) | Battery: 100% | Chambers: 0 / 3</p>
-  <p id="status">Autonomous Status: Ready at Launch Pad</p>
-  <button id="stealth-btn" onclick="toggleStealth()">Transit Lights: ON (Red/Green)</button>
+
+  <!-- Center Photo with Corner HUD Overlays -->
+  <div id="drone-hud">
+    <img id="drone-photo" src="drone.jpg" alt="Danyela Drone Prototype">
+
+    <button id="stealth-btn" onclick="toggleStealth()">Lights: ON (Red/Green)</button>
+
+    <div id="telemetry">Battery: 100% | GPS: -33.87, 151.21 (Base)</div>
+
+    <div id="mini-bay">
+      <div class="mini-col">
+        <div class="mini-tank"><div id="mini-air" class="mini-fill"></div></div>
+        Air
+      </div>
+      <div class="mini-col">
+        <div class="mini-tank"><div id="mini-water" class="mini-fill"></div></div>
+        Water
+      </div>
+      <div class="mini-col">
+        <div class="mini-tank"><div id="mini-soil" class="mini-fill"></div></div>
+        Soil
+      </div>
+    </div>
+  </div>
+
+  <p id="status">Autonomous Status: Ready at Launch Pad (0 / 3 Chambers)</p>
 
   <h2>Mission Controls (Auto or Manual):</h2>
   <button id="auto-btn" onclick="startAutoMission()">Run Full Auto Mission (All 3)</button>
@@ -139,13 +229,16 @@
     function toggleStealth() {
       stealthMode = !stealthMode;
       let btn = document.getElementById("stealth-btn");
+      let hud = document.getElementById("drone-hud");
 
       if (stealthMode === true) {
-        btn.innerText = "Wildlife Stealth Mode: ON (940nm IR Only)";
+        btn.innerText = "Stealth: ON (940nm IR)";
         btn.style.backgroundColor = "#581c87";
+        hud.style.borderColor = "#a855f7";
       } else {
-        btn.innerText = "Transit Lights: ON (Red/Green)";
-        btn.style.backgroundColor = "#166534";
+        btn.innerText = "Lights: ON (Red/Green)";
+        btn.style.backgroundColor = "rgba(22, 101, 52, 0.9)";
+        hud.style.borderColor = "#fde047";
       }
     }
 
@@ -169,19 +262,18 @@
     function collectSample(medium, nextStep) {
       let status = document.getElementById("status");
       let bar = document.getElementById("bar-" + medium);
+      let miniBar = document.getElementById("mini-" + medium);
       let label = document.getElementById("text-" + medium);
       let gps = "";
       let title = "";
 
       clearInterval(fillTimer);
 
-      // If all 3 are already sealed, don't reset—tell pilot to return to base!
       if (airDone + waterDone + soilDone === 3) {
         status.innerText = "ALL 3/3 CHAMBERS LOCKED! Click Return to Base & Unload to reset.";
         return;
       }
 
-      // If THIS chamber is already 100%, keep it locked and skip to the next one!
       if (pct[medium] >= 100) {
         if (nextStep) {
           nextStep();
@@ -192,15 +284,15 @@
       }
 
       if (medium === "air") {
-        gps = "-34.0650, 151.0520 (Canopy)";
+        gps = "-34.065, 151.052 (Canopy)";
         title = "Chamber 1 (Air Filter): ";
         status.innerText = "Autonomous Flight: Top LiDAR Active | Mini-Fan Drawing Air...";
       } else if (medium === "water") {
-        gps = "-34.0712, 151.0588 (Creek)";
+        gps = "-34.071, 151.058 (Creek)";
         title = "Chamber 2 (Water Filter): ";
         status.innerText = "Autonomous Dive: Water-Jet Active | Mini-Pump Filtering...";
       } else if (medium === "soil") {
-        gps = "-34.0685, 151.0541 (Forest Floor)";
+        gps = "-34.068, 151.054 (Forest)";
         title = "Chamber 3 (Soil Pad): ";
         status.innerText = "Autonomous Land: Belly Wheels Parked | Pressing Adhesive Pad...";
       }
@@ -208,6 +300,7 @@
       fillTimer = setInterval(() => {
         pct[medium] = pct[medium] + 1;
         bar.style.width = pct[medium] + "%";
+        miniBar.style.height = pct[medium] + "%";
         label.innerText = title + pct[medium] + "% — Collecting...";
 
         if (pct[medium] >= 100) {
@@ -231,12 +324,12 @@
 
           let total = airDone + waterDone + soilDone;
           document.getElementById("telemetry").innerText =
-            "GPS: " + gps + " | Battery: " + battery + "% | Chambers: " + total + " / 3";
+            "Battery: " + battery + "% | GPS: " + gps;
 
           if (total === 3) {
             status.innerText = "ALL 3/3 CHAMBERS SEALED -> Ready to Return to Base!";
           } else {
-            status.innerText = "Chamber Sealed! Moving to next target...";
+            status.innerText = "Chamber Sealed (" + total + " / 3)! Moving to next target...";
           }
 
           if (nextStep) {
@@ -259,14 +352,18 @@
       document.getElementById("bar-water").style.width = "0%";
       document.getElementById("bar-soil").style.width = "0%";
 
+      document.getElementById("mini-air").style.height = "0%";
+      document.getElementById("mini-water").style.height = "0%";
+      document.getElementById("mini-soil").style.height = "0%";
+
       document.getElementById("text-air").innerText = "Chamber 1 (Air Filter): 0% — Empty";
       document.getElementById("text-water").innerText = "Chamber 2 (Water Filter): 0% — Empty";
       document.getElementById("text-soil").innerText = "Chamber 3 (Soil Pad): 0% — Empty";
 
       document.getElementById("telemetry").innerText =
-        "GPS: -33.8688, 151.2093 (Base) | Battery: 100% | Chambers: 0 / 3";
+        "Battery: 100% | GPS: -33.87, 151.21 (Base)";
       document.getElementById("status").innerText =
-        "DOCKED AT BASE: All 3 samples unloaded to lab & battery recharged!";
+        "DOCKED AT BASE (0 / 3): All 3 samples unloaded to lab & battery recharged!";
     }
   </script>
 

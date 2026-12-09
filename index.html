@@ -5,28 +5,64 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <style>
+    /* Rich Forest Gradient + Coordinate Radar Grid Background */
     body {
-      background-color: #14532d;
+      background-color: #071f12;
+      background-image:
+        linear-gradient(rgba(253, 224, 71, 0.07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(253, 224, 71, 0.07) 1px, transparent 1px),
+        radial-gradient(circle at top, #1b5e32 0%, #071f12 75%);
+      background-size: 32px 32px, 32px 32px, 100% 100%;
       color: #ffffff;
       font-family: Arial, sans-serif;
-      max-width: 700px;
-      margin: 30px auto;
-      padding: 20px;
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 16px;
     }
 
     h1 {
       color: #fde047;
-      margin-bottom: 10px;
+      font-size: 24px;
+      margin-bottom: 12px;
+      text-align: center;
     }
 
-    /* The Photo Frame (acts like a pinboard for the corners!) */
+    h3 {
+      color: #fde047;
+      margin-top: 0;
+    }
+
+    /* Top Mobile-Friendly Telemetry & Stealth Row */
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    #telemetry {
+      flex: 1;
+      min-width: 200px;
+      background-color: #fef9c3;
+      color: #14532d;
+      border: 2px solid #eab308;
+      border-radius: 12px;
+      padding: 12px;
+      font-weight: bold;
+      font-size: 15px;
+    }
+
+    /* Center Drone HUD Box */
     #drone-hud {
       position: relative;
       background-color: #052e16;
       border: 3px solid #fde047;
-      border-radius: 14px;
+      border-radius: 16px;
       overflow: hidden;
-      min-height: 280px;
+      min-height: 220px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
     }
 
     #drone-photo {
@@ -34,63 +70,35 @@
       display: block;
     }
 
-    /* Top-Left Corner: Stealth Mode */
-    #stealth-btn {
-      position: absolute;
-      top: 10px;
-      left: 10px;
-      background-color: rgba(22, 101, 52, 0.9);
-      color: #fde047;
-      border: 2px solid #fde047;
-      padding: 8px 12px;
-      font-size: 13px;
-    }
-
-    /* Top-Right Corner: Battery & GPS */
-    #telemetry {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      background-color: rgba(254, 249, 195, 0.95);
-      color: #14532d;
-      border: 2px solid #eab308;
-      border-radius: 10px;
-      padding: 8px 12px;
-      font-weight: bold;
-      font-size: 13px;
-    }
-
-    /* Bottom-Left Corner of Photo: Mini Live Bay Tanks! */
     #mini-bay {
       position: absolute;
       bottom: 10px;
       left: 10px;
-      background-color: rgba(5, 46, 22, 0.9);
+      background-color: rgba(5, 46, 22, 0.92);
       border: 2px solid #fde047;
-      border-radius: 10px;
+      border-radius: 12px;
       padding: 8px 12px;
       display: flex;
-      gap: 10px;
-      align-items: center;
+      gap: 12px;
     }
 
     .mini-col {
       text-align: center;
-      font-size: 11px;
+      font-size: 12px;
       font-weight: bold;
       color: #fde047;
     }
 
     .mini-tank {
-      width: 22px;
-      height: 40px;
+      width: 26px;
+      height: 44px;
       background-color: #14532d;
       border: 2px solid #ffffff;
-      border-radius: 5px;
+      border-radius: 6px;
       display: flex;
       align-items: flex-end;
       overflow: hidden;
-      margin-bottom: 3px;
+      margin-bottom: 4px;
     }
 
     .mini-fill {
@@ -100,50 +108,80 @@
     }
 
     #status {
+      background-color: rgba(20, 83, 45, 0.85);
+      border: 1px solid #22c55e;
+      border-radius: 12px;
+      padding: 12px;
       color: #fde047;
       font-weight: bold;
-      margin-top: 14px;
+      font-size: 16px;
+      margin: 14px 0;
     }
 
+    /* Big Touch-Friendly Buttons for Phones & Tablets */
     button {
       background-color: #fde047;
       color: #14532d;
       border: 2px solid #ffffff;
-      border-radius: 10px;
-      padding: 10px 16px;
-      margin-right: 8px;
-      margin-bottom: 10px;
-      font-size: 15px;
+      border-radius: 12px;
+      padding: 15px 18px;
+      font-size: 16px;
       font-weight: bold;
       cursor: pointer;
+      width: 100%;
     }
 
-    button:hover {
+    button:active, button:hover {
       background-color: #ffffff;
       color: #14532d;
+    }
+
+    .btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    /* Stack buttons cleanly on narrow phone screens */
+    @media (max-width: 520px) {
+      .btn-grid {
+        grid-template-columns: 1fr;
+      }
     }
 
     #auto-btn {
       background-color: #22c55e;
       color: #052e16;
       border: 2px solid #fde047;
+      font-size: 18px;
     }
 
-    #result-box {
+    #stealth-btn {
+      width: auto;
       background-color: #166534;
+      color: #fde047;
+      border-color: #fde047;
+      padding: 12px 16px;
+    }
+
+    .card {
+      background-color: rgba(20, 83, 45, 0.9);
       border: 2px solid #fde047;
       border-left: 8px solid #fde047;
-      border-radius: 12px;
-      padding: 20px;
-      margin-top: 15px;
+      border-radius: 16px;
+      padding: 18px;
+      margin-top: 16px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
     }
 
     .bar-bg {
       background-color: #052e16;
-      height: 16px;
-      border-radius: 8px;
+      height: 22px;
+      border-radius: 11px;
       overflow: hidden;
-      margin: 6px 0 16px 0;
+      margin: 8px 0 18px 0;
+      border: 1px solid #22c55e;
     }
 
     .bar-fill {
@@ -155,7 +193,7 @@
     #alert-btn {
       background-color: #f97316;
       color: #ffffff;
-      margin-top: 10px;
+      margin-top: 8px;
     }
   </style>
 </head>
@@ -163,14 +201,14 @@
 
   <h1>Danyela Drone Control Centre</h1>
 
-  <!-- Center Photo with Corner HUD Overlays -->
+  <div class="top-bar">
+    <div id="telemetry">Battery: 100% | GPS: -33.87, 151.21 (Base)</div>
+    <button id="stealth-btn" onclick="toggleStealth()">Lights: RED/GREEN</button>
+  </div>
+
+  <!-- Drone Photo + Live Mini Bay Vials -->
   <div id="drone-hud">
     <img id="drone-photo" src="drone.jpg" alt="Danyela Drone Prototype">
-
-    <button id="stealth-btn" onclick="toggleStealth()">Lights: ON (Red/Green)</button>
-
-    <div id="telemetry">Battery: 100% | GPS: -33.87, 151.21 (Base)</div>
-
     <div id="mini-bay">
       <div class="mini-col">
         <div class="mini-tank"><div id="mini-air" class="mini-fill"></div></div>
@@ -189,30 +227,29 @@
 
   <p id="status">Autonomous Status: Ready at Launch Pad (0 / 3 Chambers)</p>
 
-  <h2>Mission Controls (Auto or Manual):</h2>
-  <button id="auto-btn" onclick="startAutoMission()">Run Full Auto Mission (All 3)</button>
-  <br>
-  <button onclick="collectSample('air')">Manual: Collect Air</button>
-  <button onclick="collectSample('water')">Manual: Collect Water</button>
-  <button onclick="collectSample('soil')">Manual: Collect Soil</button>
+  <!-- Big Mobile Touch Controls -->
+  <div class="card">
+    <h3>Mission Controls</h3>
+    <button id="auto-btn" onclick="startAutoMission()">▶ Run Full Auto Mission (All 3)</button>
+    <div class="btn-grid">
+      <button onclick="collectSample('air')">Collect Air</button>
+      <button onclick="collectSample('water')">Collect Water</button>
+      <button onclick="collectSample('soil')">Collect Soil</button>
+    </div>
+  </div>
 
-  <div id="result-box">
+  <!-- 3 Separate Chamber Bars -->
+  <div class="card">
     <h3>3-Chamber Airtight Sample Bay</h3>
 
     <p id="text-air">Chamber 1 (Air Filter): 0% — Empty</p>
-    <div class="bar-bg">
-      <div id="bar-air" class="bar-fill"></div>
-    </div>
+    <div class="bar-bg"><div id="bar-air" class="bar-fill"></div></div>
 
     <p id="text-water">Chamber 2 (Water Filter): 0% — Empty</p>
-    <div class="bar-bg">
-      <div id="bar-water" class="bar-fill"></div>
-    </div>
+    <div class="bar-bg"><div id="bar-water" class="bar-fill"></div></div>
 
     <p id="text-soil">Chamber 3 (Soil Pad): 0% — Empty</p>
-    <div class="bar-bg">
-      <div id="bar-soil" class="bar-fill"></div>
-    </div>
+    <div class="bar-bg"><div id="bar-soil" class="bar-fill"></div></div>
 
     <button id="alert-btn" onclick="returnToBase()">Return to Base &amp; Unload (Reset to 0%)</button>
   </div>
@@ -232,12 +269,12 @@
       let hud = document.getElementById("drone-hud");
 
       if (stealthMode === true) {
-        btn.innerText = "Stealth: ON (940nm IR)";
+        btn.innerText = "Stealth: 940nm IR";
         btn.style.backgroundColor = "#581c87";
         hud.style.borderColor = "#a855f7";
       } else {
-        btn.innerText = "Lights: ON (Red/Green)";
-        btn.style.backgroundColor = "rgba(22, 101, 52, 0.9)";
+        btn.innerText = "Lights: RED/GREEN";
+        btn.style.backgroundColor = "#166534";
         hud.style.borderColor = "#fde047";
       }
     }
@@ -270,7 +307,7 @@
       clearInterval(fillTimer);
 
       if (airDone + waterDone + soilDone === 3) {
-        status.innerText = "ALL 3/3 CHAMBERS LOCKED! Click Return to Base & Unload to reset.";
+        status.innerText = "ALL 3/3 CHAMBERS LOCKED! Tap Return to Base & Unload.";
         return;
       }
 
@@ -329,7 +366,7 @@
           if (total === 3) {
             status.innerText = "ALL 3/3 CHAMBERS SEALED -> Ready to Return to Base!";
           } else {
-            status.innerText = "Chamber Sealed (" + total + " / 3)! Moving to next target...";
+            status.innerText = "Chamber Sealed (" + total + " / 3)! Ready for next target.";
           }
 
           if (nextStep) {

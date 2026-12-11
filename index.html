@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <title>Danyela Control Centre</title>
+  <title>Manon Control Centre</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <style>
@@ -41,7 +41,6 @@
       font-size: 17px;
     }
 
-    /* Compact Mobile Top Bar */
     .top-bar {
       display: flex;
       gap: 8px;
@@ -70,7 +69,7 @@
       white-space: nowrap;
     }
 
-    /* Dedicated 2:1 Live Nature Stage — Scales Cleanly on ALL Phones & Laptops! */
+    /* Live Nature Mission Window */
     #field-stage {
       position: relative;
       width: 100%;
@@ -99,13 +98,13 @@
       animation: drift 12s ease-in-out infinite;
     }
 
-    /* Mini Danyela Lives Inside #field-stage So She Never Covers Buttons! */
+    /* Your Real Manon Photo Flying Inside the Nature Window! */
     #drone-mover {
       position: absolute;
       top: 10%;
-      left: 41.5%;
-      width: 17%;
-      height: 30%;
+      left: 40%;
+      width: 20%;
+      height: 34%;
       z-index: 5;
       pointer-events: none;
       transition: top 1.1s ease-in-out, left 1.1s ease-in-out;
@@ -114,19 +113,44 @@
     #flying-drone {
       width: 100%;
       height: 100%;
-      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.4));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+      #manon-flyer {
+      width: 75%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      border-radius: 50%;
+      filter: drop-shadow(0 5px 7px rgba(0, 0, 0, 0.45));
+      transition: filter 0.4s;
+    }
+
+    #fx-tag {
+      display: none;
+      background: rgba(15, 23, 42, 0.88);
+      color: #fde047;
+      border: 1px solid #fde047;
+      border-radius: 8px;
+      padding: 2px 6px;
+      font-size: 11px;
+      font-weight: bold;
+      margin-top: 2px;
+      white-space: nowrap;
     }
 
     @keyframes patrolFlight {
-      0%   { transform: translateX(-125%) translateY(0%) rotate(-5deg); }
-      50%  { transform: translateX(125%) translateY(10%) rotate(5deg); }
-      100% { transform: translateX(-125%) translateY(0%) rotate(-5deg); }
+      0%   { transform: translateX(-110%) translateY(0%) rotate(-5deg); }
+      50%  { transform: translateX(110%) translateY(10%) rotate(5deg); }
+      100% { transform: translateX(-110%) translateY(0%) rotate(-5deg); }
     }
 
     @keyframes hoverAir {
-      0%   { transform: translateY(-5%) scale(1.03); }
+      0%   { transform: translateY(-5%) scale(1.04); }
       50%  { transform: translateY(5%) scale(1); }
-      100% { transform: translateY(-5%) scale(1.03); }
+      100% { transform: translateY(-5%) scale(1.04); }
     }
 
     @keyframes diveBob {
@@ -159,7 +183,6 @@
       margin: 10px 0;
     }
 
-    /* Touch-Friendly Mobile Buttons */
     button {
       background-color: #fde047;
       color: #14532d;
@@ -229,70 +252,64 @@
       margin-top: 4px;
     }
 
-    /* Prototype Photo + 3 Mini Vials Card */
-    #drone-hud {
+    /* Labeled Prototype Card */
+    .media-box {
       position: relative;
-      background-color: #052e16;
       border: 2px solid #fde047;
       border-radius: 14px;
       overflow: hidden;
+      background: #052e16;
       margin-top: 8px;
     }
 
-    #drone-photo {
+    .media-box img {
       width: 100%;
       display: block;
     }
 
-    #mini-bay {
+    .pin {
       position: absolute;
-      bottom: 8px;
-      left: 8px;
-      background-color: rgba(5, 46, 22, 0.92);
-      border: 2px solid #fde047;
-      border-radius: 10px;
-      padding: 6px 10px;
-      display: flex;
-      gap: 10px;
-    }
-
-    .mini-col {
-      text-align: center;
-      font-size: 11px;
+      transform: translate(-50%, -50%);
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      border-radius: 50%;
+      background: #fde047;
+      color: #14532d;
+      border: 3px solid #ffffff;
+      font-size: 14px;
       font-weight: bold;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+    }
+
+    .pin.active {
+      background: #f97316;
+      color: #ffffff;
+    }
+
+    #pin-caption {
+      background: #052e16;
+      border: 2px solid #22c55e;
+      border-radius: 10px;
+      padding: 10px;
+      margin: 10px 0 0 0;
+      font-size: 14px;
       color: #fde047;
-    }
-
-    .mini-tank {
-      width: 22px;
-      height: 36px;
-      background-color: #14532d;
-      border: 2px solid #ffffff;
-      border-radius: 5px;
-      display: flex;
-      align-items: flex-end;
-      overflow: hidden;
-      margin-bottom: 2px;
-    }
-
-    .mini-fill {
-      width: 100%;
-      height: 0%;
-      background-color: #fde047;
+      font-weight: bold;
     }
   </style>
 </head>
 <body>
 
   <div id="app">
-    <h1>Danyela Drone Control Centre</h1>
+    <h1>Manon Drone Control Centre</h1>
 
     <div class="top-bar">
       <div id="telemetry">🔋 100% | 📍 -33.87, 151.21 (Base)</div>
       <button id="stealth-btn" onclick="toggleStealth()">Lights: RED/GREEN</button>
     </div>
 
-    <!-- Live Outdoor Mission Window (Mini Danyela Flies Inside Here!) -->
+    <!-- Live Nature Mission Window (Your Real Manon Photo Flies Here!) -->
     <div id="field-stage">
       <svg id="nature-bg" viewBox="0 0 800 400" preserveAspectRatio="none">
         <defs>
@@ -303,32 +320,26 @@
           </linearGradient>
         </defs>
 
-        <!-- Sky & Sun -->
         <rect width="800" height="400" fill="url(#sky)" />
         <circle cx="710" cy="65" r="30" fill="#fde047" />
 
-        <!-- Drifting Clouds -->
         <g class="clouds" fill="#ffffff" opacity="0.95">
           <circle cx="130" cy="70" r="20" />
           <circle cx="155" cy="62" r="26" />
           <circle cx="182" cy="72" r="18" />
-
           <circle cx="480" cy="60" r="18" />
           <circle cx="505" cy="52" r="24" />
           <circle cx="530" cy="62" r="18" />
         </g>
 
-        <!-- Birds -->
         <g stroke="#0f172a" stroke-width="2.5" fill="none" stroke-linecap="round">
           <path d="M 320 65 Q 328 55 336 65 Q 344 55 352 65" />
           <path d="M 368 82 Q 375 74 382 82 Q 389 74 396 82" />
         </g>
 
-        <!-- Rolling Hills -->
         <path d="M 0 245 Q 220 190 440 240 T 800 225 L 800 400 L 0 400 Z" fill="#4ade80" />
         <path d="M 0 285 Q 260 250 520 285 T 800 275 L 800 400 L 0 400 Z" fill="#22c55e" />
 
-        <!-- Trees -->
         <rect x="64" y="210" width="14" height="90" fill="#78350f" />
         <circle cx="71" cy="195" r="34" fill="#15803d" />
         <circle cx="54" cy="212" r="25" fill="#16a34a" />
@@ -344,11 +355,9 @@
         <circle cx="718" cy="208" r="26" fill="#16a34a" />
         <circle cx="755" cy="208" r="25" fill="#166534" />
 
-        <!-- Front Grass Meadow (Left) & Blue Creek (Right) -->
         <path d="M 0 305 Q 400 290 800 305 L 800 400 L 0 400 Z" fill="#15803d" />
         <path d="M 465 285 Q 500 340 480 400 L 700 400 Q 685 335 645 285 Z" fill="#0ea5e9" />
 
-        <!-- Bush Rabbit on Grass (Left) -->
         <g fill="#92400e">
           <ellipse cx="330" cy="332" rx="14" ry="9" />
           <circle cx="343" cy="324" r="7.5" />
@@ -358,7 +367,6 @@
           <circle cx="346" cy="323" r="1.5" fill="#000000" />
         </g>
 
-        <!-- Swimming Duck on Creek (Right) -->
         <g>
           <ellipse cx="645" cy="355" rx="15" ry="3.5" fill="#bae6fd" opacity="0.75" />
           <ellipse cx="645" cy="350" rx="12" ry="7.5" fill="#fde047" />
@@ -368,51 +376,18 @@
         </g>
       </svg>
 
-      <!-- Mini Danyela Scaled Proportionately Inside #field-stage -->
+      <!-- Real Photo of Manon Flying Around! -->
       <div id="drone-mover">
-        <svg id="flying-drone" class="mode-patrol" viewBox="0 0 140 120">
-          <g id="air-fx" opacity="0" stroke="#ffffff" stroke-width="3" stroke-dasharray="4 4" fill="none">
-            <path d="M 45 14 Q 62 28 66 42" />
-            <path d="M 70 10 L 70 40" />
-            <path d="M 95 14 Q 78 28 74 42" />
-          </g>
-
-          <g id="belly-wheels" opacity="0">
-            <rect x="60" y="83" width="20" height="5" rx="2" fill="#fde047" />
-            <circle cx="48" cy="85" r="6" fill="#334155" stroke="#cbd5e1" stroke-width="2" />
-            <circle cx="70" cy="88" r="6" fill="#334155" stroke="#cbd5e1" stroke-width="2" />
-            <circle cx="92" cy="85" r="6" fill="#334155" stroke="#cbd5e1" stroke-width="2" />
-          </g>
-
-          <path d="M 45 48 Q 26 38 25 22" stroke="#111827" stroke-width="11" stroke-linecap="round" fill="none" />
-          <circle id="port-light" cx="25" cy="22" r="6.5" fill="#ef4444" />
-          <circle cx="25" cy="22" r="2.2" fill="#ffffff" />
-
-          <path d="M 95 72 Q 114 82 115 98" stroke="#111827" stroke-width="11" stroke-linecap="round" fill="none" />
-          <circle id="starboard-light" cx="115" cy="98" r="6.5" fill="#22c55e" />
-          <circle cx="115" cy="98" r="2.2" fill="#ffffff" />
-
-          <ellipse cx="70" cy="60" rx="34" ry="24" fill="#111827" stroke="#334155" stroke-width="1.5" />
-          <path d="M 40 67 Q 48 81 64 83" stroke="#fde047" stroke-width="3" stroke-linecap="round" fill="none" />
-
-          <ellipse cx="70" cy="60" rx="16" ry="10" fill="#1d4ed8" stroke="#93c5fd" stroke-width="1.5" />
-          <path d="M 60 53 A 9 9 0 0 0 60 67" stroke="#ef4444" stroke-width="3" fill="none" />
-          <path d="M 80 53 A 9 9 0 0 1 80 67" stroke="#22c55e" stroke-width="3" fill="none" />
-          <circle cx="70" cy="60" r="3" fill="#ffffff" />
-
-          <g id="water-fx" opacity="0">
-            <ellipse cx="70" cy="76" rx="46" ry="9" fill="none" stroke="#bae6fd" stroke-width="3" />
-            <circle cx="48" cy="34" r="4" fill="#e0f2fe" />
-            <circle cx="88" cy="26" r="5" fill="#e0f2fe" />
-            <circle cx="68" cy="18" r="3.5" fill="#ffffff" />
-          </g>
-        </svg>
+        <div id="flying-drone" class="mode-patrol">
+          <img id="manon-flyer" src="drone-moving.jpg" alt="Manon Prototype">
+          <span id="fx-tag"></span>
+        </div>
       </div>
     </div>
 
     <p id="status">Status: Ready at Launch Pad (0 / 3 Chambers)</p>
 
-    <!-- Mission Controls Right Below Stage So Mobile Users Watch & Tap Together! -->
+    <!-- Mission Controls -->
     <div class="card">
       <h3>Mission Controls</h3>
       <button id="auto-btn" onclick="startAutoMission()">▶ Run Full Auto Mission (All 3)</button>
@@ -423,7 +398,7 @@
       </div>
     </div>
 
-    <!-- 3 Separate Chamber Bars -->
+    <!-- 3 Chamber Bars -->
     <div class="card">
       <h3>3-Chamber Airtight Sample Bay</h3>
 
@@ -439,26 +414,20 @@
       <button id="alert-btn" onclick="returnToBase()">Return to Base &amp; Unload (Reset to 0%)</button>
     </div>
 
-    <!-- Prototype Blueprint / Photo + Live Mini Bay Vials -->
+    <!-- Labeled Manon Prototype with Tap-able Pins -->
     <div class="card">
-      <h3>Drone Blueprint &amp; Bay Status</h3>
-      <div id="drone-hud">
-        <img id="drone-photo" src="drone.jpg" alt="Danyela Drone Prototype">
-        <div id="mini-bay">
-          <div class="mini-col">
-            <div class="mini-tank"><div id="mini-air" class="mini-fill"></div></div>
-            Air
-          </div>
-          <div class="mini-col">
-            <div class="mini-tank"><div id="mini-water" class="mini-fill"></div></div>
-            Water
-          </div>
-          <div class="mini-col">
-            <div class="mini-tank"><div id="mini-soil" class="mini-fill"></div></div>
-            Soil
-          </div>
-        </div>
+      <h3>Labeled Manon Prototype (Tap a Number!)</h3>
+      <div class="media-box">
+        <img src="drone-labeled.jpg" alt="Labeled Manon Prototype">
+
+        <button class="pin" style="top: 45%; left: 50%;" onclick="showPart(this, 'Top LiDAR & Camera Dome — 360° obstacle sensing')">1</button>
+        <button class="pin" style="top: 35%; left: 38%;" onclick="showPart(this, '360° Top Air Intake — pulls clean air, keeps mud out')">2</button>
+        <button class="pin" style="top: 12%; left: 15%;" onclick="showPart(this, 'Left Wing — Red Port Light + Down & Rear Jet Nozzles')">3</button>
+        <button class="pin" style="top: 85%; left: 85%;" onclick="showPart(this, 'Right Wing — Green Starboard Light + Down & Rear Jet Nozzles')">4</button>
+        <button class="pin" style="top: 75%; left: 50%;" onclick="showPart(this, '3-Chamber Airtight Sample Bay — EVA gasket + pin lock')">5</button>
+        <button class="pin" style="top: 60%; left: 25%;" onclick="showPart(this, 'Bladeless Ducted Propulsion — 5mm air tubes, no spinning blades')">6</button>
       </div>
+      <p id="pin-caption">Tap a yellow number to see each part!</p>
     </div>
   </div>
 
@@ -474,33 +443,31 @@
     function setDroneVisualMode(mode) {
       let mover = document.getElementById("drone-mover");
       let drone = document.getElementById("flying-drone");
-      let airFx = document.getElementById("air-fx");
-      let waterFx = document.getElementById("water-fx");
-      let wheels = document.getElementById("belly-wheels");
-
-      airFx.setAttribute("opacity", "0");
-      waterFx.setAttribute("opacity", "0");
-      wheels.setAttribute("opacity", "0");
+      let tag = document.getElementById("fx-tag");
 
       if (mode === "air") {
         mover.style.top = "12%";
         mover.style.left = "20%";
-        drone.setAttribute("class", "mode-air");
-        airFx.setAttribute("opacity", "1");
+        drone.className = "mode-air";
+        tag.style.display = "inline-block";
+        tag.innerText = "💨 Air Fan";
       } else if (mode === "water") {
-        mover.style.top = "56%";
-        mover.style.left = "61%";
-        drone.setAttribute("class", "mode-water");
-        waterFx.setAttribute("opacity", "1");
+        mover.style.top = "54%";
+        mover.style.left = "60%";
+        drone.className = "mode-water";
+        tag.style.display = "inline-block";
+        tag.innerText = "💧 Water Dive";
       } else if (mode === "soil") {
-        mover.style.top = "53%";
+        mover.style.top = "52%";
         mover.style.left = "16%";
-        drone.setAttribute("class", "mode-soil");
-        wheels.setAttribute("opacity", "1");
+        drone.className = "mode-soil";
+        tag.style.display = "inline-block";
+        tag.innerText = "🛞 Soil Pad";
       } else {
         mover.style.top = "10%";
-        mover.style.left = "41.5%";
-        drone.setAttribute("class", "mode-patrol");
+        mover.style.left = "40%";
+        drone.className = "mode-patrol";
+        tag.style.display = "none";
       }
     }
 
@@ -509,23 +476,20 @@
       let btn = document.getElementById("stealth-btn");
       let stage = document.getElementById("field-stage");
       let bg = document.getElementById("nature-bg");
-      let port = document.getElementById("port-light");
-      let starboard = document.getElementById("starboard-light");
+      let flyer = document.getElementById("manon-flyer");
 
       if (stealthMode === true) {
         btn.innerText = "Stealth: 940nm IR";
         btn.style.backgroundColor = "#581c87";
         stage.style.borderColor = "#a855f7";
         bg.style.filter = "brightness(0.42)";
-        port.setAttribute("fill", "#475569");
-        starboard.setAttribute("fill", "#475569");
+        flyer.style.filter = "drop-shadow(0 0 10px #a855f7)";
       } else {
         btn.innerText = "Lights: RED/GREEN";
         btn.style.backgroundColor = "#166534";
         stage.style.borderColor = "#fde047";
         bg.style.filter = "none";
-        port.setAttribute("fill", "#ef4444");
-        starboard.setAttribute("fill", "#22c55e");
+        flyer.style.filter = "drop-shadow(0 5px 7px rgba(0, 0, 0, 0.45))";
       }
     }
 
@@ -549,7 +513,6 @@
     function collectSample(medium, nextStep) {
       let status = document.getElementById("status");
       let bar = document.getElementById("bar-" + medium);
-      let miniBar = document.getElementById("mini-" + medium);
       let label = document.getElementById("text-" + medium);
       let gps = "";
       let title = "";
@@ -589,7 +552,6 @@
       fillTimer = setInterval(() => {
         pct[medium] = pct[medium] + 1;
         bar.style.width = pct[medium] + "%";
-        miniBar.style.height = pct[medium] + "%";
         label.innerText = title + pct[medium] + "% — Collecting...";
 
         if (pct[medium] >= 100) {
@@ -644,10 +606,6 @@
       document.getElementById("bar-water").style.width = "0%";
       document.getElementById("bar-soil").style.width = "0%";
 
-      document.getElementById("mini-air").style.height = "0%";
-      document.getElementById("mini-water").style.height = "0%";
-      document.getElementById("mini-soil").style.height = "0%";
-
       document.getElementById("text-air").innerText = "Chamber 1 (Air Filter): 0% — Empty";
       document.getElementById("text-water").innerText = "Chamber 2 (Water Filter): 0% — Empty";
       document.getElementById("text-soil").innerText = "Chamber 3 (Soil Pad): 0% — Empty";
@@ -656,6 +614,12 @@
         "🔋 100% | 📍 -33.87, 151.21 (Base)";
       document.getElementById("status").innerText =
         "DOCKED AT BASE (0 / 3): All 3 samples unloaded & battery recharged!";
+    }
+
+    function showPart(pin, text) {
+      document.querySelectorAll(".pin").forEach(p => p.classList.remove("active"));
+      pin.classList.add("active");
+      document.getElementById("pin-caption").innerText = pin.innerText + ". " + text;
     }
   </script>
 
